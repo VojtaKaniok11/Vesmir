@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --color-sol: #ffc45c;
+}
+
+html, body { height: 100%; overflow: hidden; background: #010207; color: #e8ecf5; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-sol); outline-offset: 2px; }
+
+@utility glass {
+  background: rgb(2 6 23 / 0.75);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+/* rozšířený řez písma pro názvy těles */
+@utility display { font-stretch: 122%; font-weight: 640; letter-spacing: -0.015em; }
+@utility nums { font-variant-numeric: tabular-nums; }
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
+
+input[type="range"] { appearance: none; background: transparent; height: 20px; cursor: pointer; width: 100%; }
+input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.2); }
+input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.2); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%; background: var(--thumb, var(--color-sol)); box-shadow: 0 0 12px color-mix(in srgb, var(--thumb, var(--color-sol)) 60%, transparent); }
+input[type="range"]::-moz-range-thumb { border: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--thumb, var(--color-sol)); }
+
+.label { position: absolute; left: 0; top: 0; will-change: transform, opacity; visibility: hidden; opacity: 0; }
+.label > * { transform: translate(-50%, -100%); }
+
+/* ---------- štítky těles: odkazová čára z okraje planety a jméno, které se „vypíše“ ---------- */
+.tag-anchor > *, .reticle-anchor > * { transform: none; }
+.tag-anchor:has([data-active="1"]) { z-index: 5; }
+.tag {
+  --m: 12px; --d: calc(var(--r, 0px) * 0.7071 + 2px);
+  position: absolute; left: 0; top: 0; display: block; text-align: left;
+  transform: translate(var(--d), calc(-100% - var(--d)));
+}
+.tag-moon { --m: 8px; }
+[data-side="nw"] .tag { transform: translate(calc(-100% - var(--d)), calc(-100% - var(--d))); text-align: right; }
+[data-side="se"] .tag { transform: translate(var(--d), var(--d)); }
+[data-side="sw"] .tag { transform: translate(calc(-100% - var(--d)), var(--d)); text-align: right; }
+
+.tag-stem {
+  --rot: -45deg;
+  position: absolute; left: 0; bottom: 0; width: calc(var(--m) * 1.414); height: 1px; background: var(--c);
+  transform-origin: 0 50%; transform: rotate(var(--rot)) scaleX(0); transition: transform 0.18s ease-in;
+  box-shadow: 0 0 6px var(--c);
+}
+[data-side="nw"] .tag-stem { left: 100%; --rot: -135deg; }
+[data-side="se"] .tag-stem { top: 0; bottom: auto; --rot: 45deg; }
+[data-side="sw"] .tag-stem { left: 100%; top: 0; bottom: auto; --rot: 135deg; }
+
+.tag-body { position: relative; display: block; margin: 0 0 var(--m) var(--m); padding: 0 3px 4px; white-space: nowrap; }
+[data-side="nw"] .tag-body { margin: 0 var(--m) var(--m) 0; }
+[data-side="se"] .tag-body { margin: var(--m) 0 0 var(--m); padding: 4px 3px 0; }
+[data-side="sw"] .tag-body { margin: var(--m) var(--m) 0 0; padding: 4px 3px 0; }
+
+.tag-name {
+  display: block; font-size: 12px; font-weight: 640; font-stretch: 118%; letter-spacing: 0.13em; text-transform: uppercase;
+  color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
+  clip-path: inset(0 100% 0 0); transform: translateX(-6px);
+  transition: clip-path 0.2s ease-in, transform 0.2s ease-in, color 0.2s, text-shadow 0.2s;
+}
+[data-side="nw"] .tag-name, [data-side="sw"] .tag-name { clip-path: inset(0 0 0 100%); transform: translateX(6px); }
+.tag-sub {
+  display: block; margin-top: 1px; font-size: 10.5px; color: rgb(203 213 225 / 0.82); letter-spacing: 0.02em; text-shadow: 0 1px 6px #000;
+  opacity: 0; transform: translateY(-3px); transition: opacity 0.15s, transform 0.15s;
+}
+.tag-rule {
+  position: absolute; left: -1px; right: -8px; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 30%, transparent) 70%, transparent);
+  transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.2s ease-in, left 0.25s, right 0.25s;
+}
+[data-side="nw"] .tag-rule, [data-side="sw"] .tag-rule {
+  left: -8px; right: -1px; transform-origin: 100% 50%;
+  background: linear-gradient(270deg, var(--c), color-mix(in srgb, var(--c) 30%, transparent) 70%, transparent);
+}
+[data-side="se"] .tag-rule, [data-side="sw"] .tag-rule { top: 0; bottom: auto; }
+.tag-more {
+  position: absolute; top: calc(100% + 6px); left: 0; width: 250px; white-space: normal; text-align: left;
+  font-size: 12px; line-height: 1.4; color: #e2e8f0; text-transform: none; letter-spacing: 0;
+  background: rgb(2 6 23 / 0.93); backdrop-filter: blur(14px); border-left: 2px solid var(--c); border-radius: 0 10px 10px 0;
+  padding: 8px 11px; opacity: 0; transform: translateY(-6px); pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s cubic-bezier(.2, .8, .2, 1);
+}
+[data-side="nw"] .tag-more, [data-side="sw"] .tag-more { left: auto; right: 0; border-left: 0; border-right: 2px solid var(--c); border-radius: 10px 0 0 10px; text-align: right; }
+.tag-moon .tag-name { font-size: 10.5px; letter-spacing: 0.11em; color: #dbe3ef; }
+
+[data-on="1"] .tag-stem { transform: rotate(var(--rot)) scaleX(1); transition: transform 0.22s cubic-bezier(.2, .8, .2, 1); }
+[data-on="1"] .tag-rule { transform: scaleX(1); transition: transform 0.45s 0.12s cubic-bezier(.2, .8, .2, 1), left 0.25s, right 0.25s; }
+[data-on="1"] .tag-name { clip-path: inset(0 -20% 0 -20%); transform: none; transition: clip-path 0.5s 0.16s cubic-bezier(.3, .7, .2, 1), transform 0.5s 0.16s cubic-bezier(.3, .7, .2, 1), color 0.2s, text-shadow 0.2s; }
+[data-on="1"] .tag-sub { opacity: 1; transform: none; transition: opacity 0.4s 0.38s, transform 0.4s 0.38s; }
+.tag:hover .tag-name, .tag[data-active="1"] .tag-name { color: color-mix(in srgb, var(--c) 45%, #fff); text-shadow: 0 0 14px var(--c), 0 1px 8px #000; }
+.tag[data-active="1"] .tag-more { opacity: 1; transform: none; }
+.tag[data-active="1"] .tag-rule { right: -24px; }
+[data-side="nw"] .tag[data-active="1"] .tag-rule, [data-side="sw"] .tag[data-active="1"] .tag-rule { right: -1px; left: -24px; }
+
+/* zaměřovač kolem tělesa */
+.reticle { position: absolute; left: calc(var(--s) * -1); top: calc(var(--s) * -1); width: calc(var(--s) * 2); height: calc(var(--s) * 2); }
+.reticle i { position: absolute; width: 10px; height: 10px; border: 0 solid var(--c); filter: drop-shadow(0 0 4px var(--c)); }
+.reticle i:nth-child(1) { left: 0; top: 0; border-left-width: 1.5px; border-top-width: 1.5px; }
+.reticle i:nth-child(2) { right: 0; top: 0; border-right-width: 1.5px; border-top-width: 1.5px; }
+.reticle i:nth-child(3) { left: 0; bottom: 0; border-left-width: 1.5px; border-bottom-width: 1.5px; }
+.reticle i:nth-child(4) { right: 0; bottom: 0; border-right-width: 1.5px; border-bottom-width: 1.5px; }
+.reticle::before {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--c) 55%, transparent); animation: spin 14s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* letadlo, ISS a vrstvy atmosféry */
+/* vrstvy atmosféry: závorka přes celou tloušťku vrstvy + popisek napojený na její střed */
+.layer-anchor > * { transform: none; }
+.layer { position: absolute; left: 0; top: 0; }
+.layer-band {
+  position: absolute; left: 0; top: 0; width: 8px; height: var(--h);
+  border: 1.5px solid var(--c); border-right: 0; border-radius: 3px 0 0 3px;
+  box-shadow: -2px 0 10px -2px var(--c);
+  transform-origin: 50% 100%; transform: scaleY(0); transition: transform 0.25s ease-in;
+}
+.layer-fill {
+  position: absolute; left: 0; top: 0; width: 150px; height: var(--h);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 20%, transparent), transparent);
+  opacity: 0; transition: opacity 0.3s; pointer-events: none;
+}
+.layer-link { position: absolute; left: 0; top: 0; overflow: visible; }
+.layer-link path {
+  fill: none; stroke: var(--c); stroke-width: 1.2; stroke-dasharray: 400; stroke-dashoffset: 400;
+  transition: stroke-dashoffset 0.2s ease-in;
+}
+.layer-tag {
+  position: absolute; left: 20px; top: var(--ty); transform: translateY(-50%);
+  white-space: nowrap; border-radius: 3px 8px 8px 3px; background: rgb(2 6 23 / 0.7); backdrop-filter: blur(8px);
+  border-left: 2px solid var(--c); padding: 4px 9px; font-size: 12px; line-height: 1.25;
+  clip-path: inset(0 100% 0 0); transition: clip-path 0.25s ease-in, background 0.3s, box-shadow 0.3s;
+  pointer-events: auto;
+}
+.layer-here {
+  display: none; margin-right: 7px; padding: 1px 6px; border-radius: 999px; vertical-align: 1px;
+  background: var(--c); color: #020617; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+[data-on="1"] .layer-band { transform: scaleY(1); transition: transform 0.55s cubic-bezier(.3, .7, .2, 1); }
+[data-on="1"] .layer-link path { stroke-dashoffset: 0; transition: stroke-dashoffset 0.6s 0.35s ease-out; }
+[data-on="1"] .layer-tag { clip-path: inset(0 0 0 0); transition: clip-path 0.6s 0.5s cubic-bezier(.3, .7, .2, 1), background 0.3s, box-shadow 0.3s; }
+/* vrstva, ve které právě je kamera, a vrstva pod kurzorem */
+[data-here="1"] .layer-fill, .layer:has(.layer-tag:hover) .layer-fill { opacity: 1; }
+[data-here="1"] .layer-band { border-width: 2.5px; animation: layer-pulse 2.2s ease-in-out infinite; }
+[data-here="1"] .layer-here { display: inline-block; }
+[data-here="1"] .layer-tag, .layer-tag:hover { background: rgb(2 6 23 / 0.88); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), 0 0 18px -4px var(--c); }
+@keyframes layer-pulse { 50% { box-shadow: -2px 0 18px 0 var(--c); } }
+
+/* bohatší příjezd popisků vrstev: postupně odspodu, světelný přejezd, odznak „Jste zde“ naskočí */
+.layer-tag { overflow: hidden; }
+[data-on="1"] .layer-band { transition-delay: calc(var(--i) * 0.12s); }
+[data-on="1"] .layer-link path { transition-delay: calc(0.3s + var(--i) * 0.12s); }
+[data-on="1"] .layer-tag { transition: clip-path 0.6s calc(0.45s + var(--i) * 0.12s) cubic-bezier(.3, .7, .2, 1), background 0.3s, box-shadow 0.3s, transform 0.45s cubic-bezier(.2, 1.4, .4, 1); }
+.layer-shine {
+  position: absolute; inset-block: 0; left: -40%; width: 35%; transform: skewX(-18deg); pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 45%, transparent), transparent);
+}
+[data-on="1"] .layer-shine { animation: layer-sweep 1.1s calc(0.7s + var(--i) * 0.12s) ease-in-out both; }
+[data-here="1"] .layer-shine { animation: layer-sweep 1.4s ease-in-out infinite 1s; }
+@keyframes layer-sweep { from { left: -40%; } to { left: 120%; } }
+[data-here="1"] .layer-here { animation: here-pop 0.5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes here-pop { from { transform: scale(0.3); opacity: 0; } }
+[data-here="1"] .layer-tag { transform: translateY(-50%) scale(1.06); transform-origin: left center; }
+
+/* letadlo a ISS ve stylu štítků těles */
+.tag-craft .tag-name { font-size: 11.5px; color: color-mix(in srgb, var(--c) 35%, #fff); }
+.tag-craft .tag-sub { color: rgb(226 232 240 / 0.85); }
+.tag-ping { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.tag-ping::before, .tag-ping::after {
+  content: ""; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  border: 1.5px solid var(--c); opacity: 0;
+}
+[data-on="1"] .tag-ping::before { animation: ping 2s ease-out infinite; }
+[data-on="1"] .tag-ping::after { animation: ping 2s 1s ease-out infinite; }
+@keyframes ping { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(3.2); opacity: 0; } }
+
+/* čistý pohled: ovládání odjede k okrajům a zmizí */
+.ui-layer > * { transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.2, .8, .2, 1); }
+.ui-layer.ui-hidden { visibility: hidden; transition: visibility 0s 0.6s; }
+.ui-layer.ui-hidden > * { opacity: 0; }
+.ui-layer.ui-hidden > header { transform: translateY(-24px); }
+.ui-layer.ui-hidden > :nth-last-child(1) { transform: translateY(28px); }
+.ui-layer.ui-hidden > :nth-last-child(2) { transform: translateX(-24px); }
+
+/* filmové prvky při přeletu */
+.letterbox { position: absolute; inset-inline: 0; height: 7vh; background: #000; transform: scaleY(0); }
+.letterbox.top { top: 0; transform-origin: top; }
+.letterbox.bottom { bottom: 0; transform-origin: bottom; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
