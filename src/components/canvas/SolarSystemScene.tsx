@@ -191,12 +191,29 @@ function LabelProjector() {
     radius("plane", 4 + Math.min(90, 6 / dp));
     radius("iss", 4 + Math.min(90, 8 / di));
     sim.planeDistKm = dp;
-    place("plane", sim.plane.pos, 0, s.labels && dp < 900 && sim.earthAlt < 900 && sim.planeExplode < 0.05 ? 1 : 0, null);
+    const planeOn = s.labels && dp < 900 && sim.earthAlt < 900 && sim.planeExplode < 0.05;
+    place("plane", sim.plane.pos, 0, planeOn ? 1 : 0, null);
+    // obdélník štítku letadla (míří vlevo nahoru), aby se mu popisek vrstvy vyhnul
+    let planeBox: [number, number, number, number] | null = null;
+    const pel = sim.labels.get("plane");
+    v.copy(sim.plane.pos).applyMatrix4(cam.matrixWorldInverse);
+    if (planeOn && pel && v.z < 0) {
+      v.applyMatrix4(cam.projectionMatrix);
+      const body = pel.querySelector<HTMLElement>(".tag-body");
+      if (body && (!pel.dataset.w || sim.clock - Number(pel.dataset.mt) > 3)) {
+        pel.dataset.w = String(body.offsetWidth + 14);
+        pel.dataset.h = String(body.offsetHeight + 14);
+        pel.dataset.mt = String(sim.clock);
+      }
+      const x = ((v.x + 1) / 2) * size.width, y = ((1 - v.y) / 2) * size.height, d = (4 + Math.min(90, 6 / dp)) * 0.7071 + 2;
+      const w = Number(pel.dataset.w), h = Number(pel.dataset.h);
+      planeBox = [x - d - w, y - d - h, w, h];
+    }
     place("iss", sim.iss.pos, 0, s.labels && di < 4500 && sim.earthAlt < 4000 && s.view !== "plane" ? 1 : 0, null);
 
     // vrstvy atmosféry: svislá závorka od spodní do horní hranice vrstvy, popisek připojený k jejímu středu
     const half = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect);
-    const az = -half * 0.58;
+    const az = -half * 0.8; // u levého okraje, mimo letadlo uprostřed záběru
     const toScreen = (km: number) => {
       horizonPoint(km, az, w).multiplyScalar(eR).add(sim.bodies.earth.pos).applyMatrix4(cam.matrixWorldInverse);
       const front = w.z < 0;
@@ -210,10 +227,17 @@ function LabelProjector() {
       const lo = toScreen(Math.max(0.2, l.from)), hi = toScreen(Math.min(l.to, 2500));
       const top = Math.max(hi.y, -30), bot = Math.min(lo.y, size.height + 30);
       const mid = (Math.max(top, 0) + Math.min(bot, size.height)) / 2;
-      const text = Math.min(mid, prevText - 30);
+      let text = Math.max(mid, 90); // pod horní lištou
+      if (planeBox && lo.x + 20 < planeBox[0] + planeBox[2] && lo.x + 260 > planeBox[0] && text + 16 > planeBox[1] && text - 16 < planeBox[1] + planeBox[3]) {
+        // překážel by štítku letadla: posuneme ho pod něj, případně nad něj
+        const below = planeBox[1] + planeBox[3] + 22, above = planeBox[1] - 22;
+        text = above >= 90 ? above : below;
+      }
       prevText = text;
       let o = horizon.opacity > 0.4 && lo.front && hi.front && bot > top && text > 70 && lo.x > -50 ? horizon.opacity : 0;
-      if (!s.layers) o = 0;
+      // vidět je jen vrstva, ve které právě jsme; v rozloženém pohledu na letadlo žádná
+      const inside = sim.earthAlt >= l.from && sim.earthAlt < l.to;
+      if (!s.layers || !inside || sim.planeExplode > 0.02) o = 0;
       const cur = Number(el.dataset.o ?? 0);
       const n = Math.abs(o - cur) < 0.01 ? o : cur + (o - cur) * 0.18;
       el.dataset.o = String(n);

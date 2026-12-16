@@ -51,7 +51,7 @@ export function PlaneAnatomy() {
             key="anatomy"
             initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }}
             transition={{ type: "spring", stiffness: 220, damping: 28, delay: 0.3 }}
-            className="glass pointer-events-auto absolute right-3 top-1/2 z-20 w-[290px] -translate-y-1/2 rounded-2xl p-4 max-md:hidden"
+            className="glass scroll-thin pointer-events-auto absolute right-3 top-1/2 z-20 max-h-[calc(100dvh-230px)] w-[290px] -translate-y-1/2 overflow-y-auto rounded-2xl p-4 max-md:hidden"
             aria-label="Díly letadla"
           >
             <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-300">Anatomie letadla</div>

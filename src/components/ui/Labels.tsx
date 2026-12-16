@@ -60,8 +60,8 @@ function BodyLabel({ id, moon }: { id: BodyId; moon?: boolean }) {
   );
 }
 
-/** Letadlo a ISS: stejný styl jako tělesa, ikona, dva řádky údajů a zajímavost po najetí myší. */
-function CraftLabel({ id, icon, color, title, sub, more }: { id: "iss" | "plane"; icon: ReactNode; color: string; title: string; sub: string; more: string }) {
+/** Letadlo a ISS: stejný styl jako tělesa, ikona a řádek údajů. */
+function CraftLabel({ id, icon, color, title, sub }: { id: "iss" | "plane"; icon: ReactNode; color: string; title: string; sub: string }) {
   const setView = useSimulationStore((s) => s.setView);
   const active = useSimulationStore((s) => s.hovered === id);
   return (
@@ -81,10 +81,6 @@ function CraftLabel({ id, icon, color, title, sub, more }: { id: "iss" | "plane"
           <span className="tag-name flex items-center gap-1.5">{icon}{title}</span>
           <span className="tag-sub nums">{sub}</span>
           <span className="tag-rule" />
-          <span className="tag-more">
-            <span className="block">{more}</span>
-            <span className="mt-1 block text-[10px] uppercase tracking-[0.14em] text-white/50">Klikněte pro sledování</span>
-          </span>
         </span>
       </button>
     </Anchor>
@@ -134,7 +130,6 @@ export function Labels() {
               <span className="layer-here">Jste zde</span>
               <span className="font-semibold" style={{ color: l.color }}>{l.name}</span>
               <span className="nums text-slate-200"> {l.from.toLocaleString("cs")}–{l.to.toLocaleString("cs")} km</span>
-              <span className="hidden text-slate-300 md:inline"> · {l.note}</span>
               <span className="layer-shine" />
             </div>
           </div>
@@ -147,13 +142,11 @@ export function Labels() {
         id="iss" color="#6ee7b7" title="Stanice ISS"
         icon={<Satellite size={13} className="shrink-0" />}
         sub="408 km · 27 600 km/h · oběh 92 min"
-        more="Největší stavba ve vesmíru, velká jako fotbalové hřiště. Za den Zemi obletí 16×, posádka tedy vidí 16 východů Slunce."
       />
       <CraftLabel
         id="plane" color="#7dd3fc" title="Dopravní letadlo"
         icon={<Plane size={13} className="shrink-0" />}
         sub="10,5 km · 900 km/h · troposféra"
-        more="Letí těsně pod horní hranicí troposféry. Vzduch je tu třikrát řidší než u země, takže motory spotřebují méně paliva. Venku bývá kolem −50 °C."
       />
     </div>
   );
